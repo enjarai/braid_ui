@@ -1152,11 +1152,14 @@ class _TeleportationTestState extends WidgetState<TeleportationTest> {
             height: 64,
             child: Panel(
               color: Color.green,
-              child: Panel(
-                color: Color.blue,
-                child: Padding(
-                  insets: const Insets.all(8),
-                  child: teleport ? theSubject : null,
+              child: Padding(
+                insets: const Insets.all(8),
+                child: Panel(
+                  color: Color.blue,
+                  child: Padding(
+                    insets: const Insets.all(8),
+                    child: teleport ? theSubject : null,
+                  ),
                 ),
               ),
             ),
