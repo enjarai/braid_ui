@@ -14,6 +14,7 @@ import 'package:vector_math/vector_math.dart';
 import 'package:vm_service/vm_service.dart' as vms;
 import 'package:vm_service/vm_service_io.dart' as vms;
 
+import '../../braid_ui.dart';
 import '../animation/easings.dart';
 import '../core/app.dart';
 import '../core/cursors.dart';
@@ -208,6 +209,10 @@ class _InspectorWidgetState extends WidgetState<InspectorWidget> with StreamList
   vms.VmService? vmService;
   InspectorState? inspectorState;
 
+  bool teleport = false;
+  TeleportKey key = TeleportKey();
+  TeleportKey key2 = TeleportKey();
+
   @override
   void init() {
     _setupVmService();
@@ -253,14 +258,17 @@ class _InspectorWidgetState extends WidgetState<InspectorWidget> with StreamList
           builder: (context) {
             inspectorState = SharedState.get<InspectorState>(context, withDependency: false);
 
-            return Panel(
-              color: BraidTheme.of(context).backgroundColor,
-              child: Column(
+            var theDeets = InstanceDetails(key: key2);
+
+            var theInspector = Column(
+              key: key,
                 children: [
                   Flexible(
                     child: Row(
                       children: [
+                        !teleport ? theDeets : EmptyWidget(),
                         Flexible(
+                          key: const Key(1),
                           child: Stack(
                             children: [
                               InspectorScrollView(
@@ -276,11 +284,49 @@ class _InspectorWidgetState extends WidgetState<InspectorWidget> with StreamList
                             ],
                           ),
                         ),
-                        InstanceDetails(),
+                        teleport ? theDeets : EmptyWidget(),
                       ],
                     ),
                   ),
                   EvalBox(evalContext: widget.rootInstance),
+                ],
+              );
+
+            return Panel(
+              color: BraidTheme.of(context).backgroundColor,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Checkbox(
+                    checked: teleport,
+                    onClick: () => setState(() => teleport = !teleport),
+                  ),
+                  Padding(insets: const Insets.all(8)),
+                  Flexible(child: 
+                  Panel(
+                    color: Color.red,
+                    child: Padding(
+                      insets: const Insets.all(8),
+                      child: !teleport ? theInspector : null,
+                    )
+                  )
+                  ),
+                  Flexible(child: 
+                  Panel(
+                    color: Color.green,
+                    child: Padding(
+                      insets: const Insets.all(8),
+                      child: Panel(
+                        color: Color.blue,
+                        child: Padding(
+                          insets: const Insets.all(8),
+                          child: teleport ? theInspector : null,
+                        ),
+                      ),
+                    ),
+                  )
+                  ),
                 ],
               ),
             );
